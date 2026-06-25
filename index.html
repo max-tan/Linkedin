@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LinkedIn Post Generator - Open Source</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons@latest/tabler-icons.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #f5f1ed;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            color: #3a3430;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        header {
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 32px;
+            font-weight: 600;
+            color: #8b7e6b;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: #a0938a;
+        }
+
+        .info-box {
+            background: #ffffff;
+            border: 1px solid #e5ddd4;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 24px;
+            font-size: 13px;
+            color: #6b6360;
+            line-height: 1.6;
+        }
+
+        .api-key-section {
+            background: #fff9f7;
+            border: 1px solid #f5d7d0;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+
+        .api-key-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .api-key-header label {
+            font-weight: 600;
+            color: #8b7e6b;
+        }
+
+        .toggle-btn {
+            background: none;
+            border: none;
+            color: #9d8975;
+            cursor: pointer;
+            font-size: 12px;
+            text-decoration: underline;
+        }
+
+        input[type="password"],
+        input[type="text"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #e5ddd4;
+            border-radius: 8px;
+            font-size: 13px;
+            font-family: inherit;
+        }
+
+        textarea {
+            min-height: 120px;
+            font-family: inherit;
+            resize: vertical;
+        }
+
+        input[type="password"],
+        input[type="text"] {
+            font-family: 'Courier New', monospace;
+        }
+
+        .api-key-help {
+            font-size: 12px;
+            color: #9e928a;
+            margin: 8px 0 0;
+            line-height: 1.5;
+        }
+
+        .api-key-help a {
+            color: #9d8975;
+            text-decoration: none;
+        }
+
+        .api-key-help a:hover {
+            text-decoration: underline;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #8b7e6b;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+
+        .help-text {
+            font-size: 12px;
+            color: #9e928a;
+            margin-top: 4px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            gap: 16px;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            color: #6b6360;
+        }
+
+        input[type="checkbox"] {
+            cursor: pointer;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 24px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: #9d8975;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #8b7a67;
+        }
+
+        .btn-secondary {
+            background: #e5ddd4;
+            color: #3a3430;
+        }
+
+        .btn-secondary:hover {
+            background: #ddd0c8;
+        }
+
+        .btn-small {
+            padding: 8px 12px;
+            font-size: 12px;
+            border-radius: 6px;
+        }
+
+        .loading-state {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        .loading-state i {
+            font-size: 32px;
+            animation: spin 1s linear infinite;
+            color: #9d8975;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .results-container {
+            margin-bottom: 40px;
+        }
+
+        .post-card {
+            background: white;
+            border: 1px solid #e5ddd4;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+
+        .post-card h3 {
+            font-size: 14px;
+            font-weight: 600;
+            color: #8b7e6b;
+            margin-bottom: 12px;
+        }
+
+        .post-card p {
+            font-size: 13px;
+            color: #3a3430;
+            line-height: 1.6;
+            margin-bottom: 16px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .post-card-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .post-card-buttons button {
+            font-size: 12px;
+            padding: 8px 12px;
+        }
+
+        .preferences-section {
+            background: white;
+            border: 1px solid #e5ddd4;
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .preferences-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .preferences-header h3 {
+            font-size: 14px;
+            font-weight: 600;
+            color: #8b7e6b;
+            margin: 0;
+        }
+
+        .preferences-content {
+            font-size: 13px;
+            color: #6b6360;
+        }
+
+        .preferences-content p {
+            margin-bottom: 8px;
+        }
+
+        .preferences-content p:last-child {
+            margin-bottom: 0;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .modal-content h2 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #8b7e6b;
+            margin-bottom: 8px;
+        }
+
+        .modal-content p {
+            font-size: 13px;
+            color: #6b6360;
+            margin-bottom: 16px;
+        }
+
+        .modal-content textarea {
+            margin-bottom: 16px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+
+        .error-box {
+            background: #fcf3f0;
+            border: 1px solid #f5d7d0;
+            border-radius: 8px;
+            padding: 16px;
+            color: #9d4a3a;
+            font-size: 13px;
+            margin-bottom: 16px;
+        }
+
+        .error-box strong {
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .image-suggestion-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .image-suggestion-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #8b7e6b;
+            margin-bottom: 6px;
+        }
+
+        .image-suggestion-links {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .image-suggestion-links a {
+            font-size: 12px;
+            color: #9d8975;
+            text-decoration: none;
+            padding: 4px 8px;
+            border-radius: 4px;
+            background: #f5f1ed;
+        }
+
+        .image-suggestion-links a:hover {
+            background: #e5ddd4;
+        }
+
+        .post-card-images {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #e5ddd4;
+        }
+
+        @media (max-width: 600px) {
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .image-suggestion-grid {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>LinkedIn Post Generator</h1>
+        <p class="subtitle">Transform your GitHub commits into engaging LinkedIn posts</p>
+    </header>
+
+    <div class="info-box">
+        <p>
+            <strong>100% Open Source & Client-Side</strong><br>
+            This tool runs entirely in your browser. Your API key never leaves your device - it's sent directly to Claude's API. 
+            <a href="https://github.com/maxwelltan/linkedin-post-generator" target="_blank">View source on GitHub</a>
+        </p>
+    </div>
+
+    <!-- API Key Input Section -->
+    <div class="api-key-section">
+        <div class="api-key-header">
+            <label for="apiKey">Claude API Key</label>
+            <button type="button" class="toggle-btn" onclick="toggleApiKeyVisibility()">Show/Hide</button>
+        </div>
+        <input type="password" id="apiKey" placeholder="sk-ant-...">
+        <p class="api-key-help">
+            Get your free API key from <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a>. 
+            Your key is stored locally in your browser and never sent to any server.
+        </p>
+    </div>
+
+    <form id="generatorForm">
+        <div class="form-group">
+            <label for="commits">Commit messages</label>
+            <textarea id="commits" placeholder="feat: add real-time notifications&#10;fix: resolve memory leak in background worker&#10;docs: update API documentation" required></textarea>
+            <p class="help-text">One commit per line</p>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="tone">Tone</label>
+                <select id="tone">
+                    <option value="professional">Professional</option>
+                    <option value="casual">Casual & friendly</option>
+                    <option value="thought-leader">Thought leader</option>
+                    <option value="humorous">Humorous</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Options</label>
+                <div class="checkbox-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="emojis" checked> Emojis
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="hashtags" checked> Hashtags
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <button type="button" class="btn btn-primary" onclick="generatePosts()">
+            <i class="ti ti-sparkles"></i>
+            Generate Posts
+        </button>
+    </form>
+
+    <div id="loading" class="loading-state">
+        <i class="ti ti-loader-2"></i>
+        <p>Generating your posts...</p>
+    </div>
+
+    <div id="results" class="results-container"></div>
+
+    <div class="preferences-section">
+        <div class="preferences-header">
+            <h3>Your learned preferences</h3>
+            <button type="button" class="btn btn-secondary btn-small" onclick="clearPreferences()">Clear</button>
+        </div>
+        <div id="preferencesContent" class="preferences-content">
+            <p>Generate posts to start learning your preferences.</p>
+        </div>
+    </div>
+</div>
+
+<!-- Refine Modal -->
+<div id="refineModal" class="modal">
+    <div class="modal-content">
+        <h2>Refine this post</h2>
+        <p>What would you like to change?</p>
+        <textarea id="refineInput" placeholder="e.g., Make it shorter, add more emojis, make it funnier..."></textarea>
+        <div class="modal-buttons">
+            <button type="button" class="btn btn-secondary" onclick="closeRefineModal()">Cancel</button>
+            <button type="button" class="btn btn-primary" onclick="submitRefine()">Refine</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// Configuration
+const CLAUDE_API_URL = 'https://api.anthropic.com/v1/messages';
+const CLAUDE_MODEL = 'claude-haiku-4-5';
+const CLAUDE_MAX_TOKENS = 1000;
+
+// API Key Management
+function getApiKey() {
+    const apiKey = document.getElementById('apiKey').value.trim();
+    if (!apiKey) {
+        alert('Please enter your Claude API key first. Get one from https://console.anthropic.com');
+        document.getElementById('apiKey').focus();
+        return null;
+    }
+    return apiKey;
+}
+
+function toggleApiKeyVisibility() {
+    const input = document.getElementById('apiKey');
+    input.type = input.type === 'password' ? 'text' : 'password';
+}
+
+function saveApiKey() {
+    const apiKey = document.getElementById('apiKey').value.trim();
+    if (apiKey) {
+        localStorage.setItem('claudeApiKey', apiKey);
+    }
+}
+
+function loadApiKey() {
+    const saved = localStorage.getItem('claudeApiKey');
+    if (saved) {
+        document.getElementById('apiKey').value = saved;
+    }
+}
+
+// Load API key on page load
+window.addEventListener('DOMContentLoaded', loadApiKey);
+
+// Save API key when it changes
+document.getElementById('apiKey').addEventListener('change', saveApiKey);
+
+// Preference Tracker Class
+class PreferenceTracker {
+    constructor() {
+        this.preferences = JSON.parse(localStorage.getItem('linkedinPreferences') || '{"keywords": {}, "patterns": [], "edits": 0}');
+    }
+
+    recordRefinement(original, refined) {
+        this.preferences.edits = (this.preferences.edits || 0) + 1;
+        
+        const origWords = new Set(original.toLowerCase().match(/\b\w+\b/g) || []);
+        const refinedWords = refined.toLowerCase().match(/\b\w+\b/g) || [];
+        
+        const addedWords = refinedWords.filter(w => !origWords.has(w) && w.length > 3);
+        addedWords.forEach(word => {
+            this.preferences.keywords[word] = (this.preferences.keywords[word] || 0) + 1;
+        });
+
+        const origLength = original.length;
+        const refinedLength = refined.length;
+        const delta = refinedLength - origLength;
+        
+        this.preferences.patterns.push({ delta, timestamp: Date.now() });
+        this.preferences.patterns = this.preferences.patterns.slice(-20);
+        this.save();
+    }
+
+    getProfile() {
+        const topKeywords = Object.entries(this.preferences.keywords)
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, 5)
+            .map(([word]) => word);
+
+        const avgDelta = this.preferences.patterns.length > 0
+            ? Math.round(this.preferences.patterns.reduce((sum, p) => sum + p.delta, 0) / this.preferences.patterns.length)
+            : 0;
+
+        const lengthPreference = avgDelta > 50 ? 'longer, more detailed posts' : avgDelta < -50 ? 'shorter, punchier posts' : 'balanced posts';
+
+        return { edits: this.preferences.edits, topKeywords, lengthPreference };
+    }
+
+    getSystemPrompt() {
+        if (this.preferences.edits === 0) return '';
+        const profile = this.getProfile();
+        const keywords = profile.topKeywords.length > 0 ? profile.topKeywords.join(', ') : '';
+        
+        let prompt = `\n\nBased on the user's ${profile.edits} previous refinements, they prefer:`;
+        if (keywords) prompt += `\n- Use words/concepts like: ${keywords}`;
+        prompt += `\n- Generate ${profile.lengthPreference}`;
+        return prompt;
+    }
+
+    save() {
+        localStorage.setItem('linkedinPreferences', JSON.stringify(this.preferences));
+        this.displayPreferences();
+    }
+
+    displayPreferences() {
+        const profile = this.getProfile();
+        const content = document.getElementById('preferencesContent');
+        
+        if (profile.edits === 0) {
+            content.innerHTML = '<p>Generate posts to start learning your preferences.</p>';
+            return;
+        }
+
+        let html = `<p><strong>Edits made:</strong> ${profile.edits}</p>`;
+        if (profile.topKeywords.length > 0) {
+            html += `<p><strong>Preferred words/themes:</strong> ${profile.topKeywords.join(', ')}</p>`;
+        }
+        html += `<p><strong>Style preference:</strong> ${profile.lengthPreference}</p>`;
+        content.innerHTML = html;
+    }
+
+    clear() {
+        this.preferences = {"keywords": {}, "patterns": [], "edits": 0};
+        this.save();
+    }
+}
+
+const tracker = new PreferenceTracker();
+tracker.displayPreferences();
+
+let currentRefinePost = null;
+let currentRefineIndex = null;
+
+function closeRefineModal() {
+    document.getElementById('refineModal').style.display = 'none';
+    currentRefinePost = null;
+    currentRefineIndex = null;
+}
+
+function refinePost(originalPost, postIndex) {
+    currentRefinePost = originalPost;
+    currentRefineIndex = postIndex;
+    document.getElementById('refineInput').value = '';
+    document.getElementById('refineInput').focus();
+    document.getElementById('refineModal').style.display = 'flex';
+}
+
+function clearPreferences() {
+    if (confirm('Clear all learned preferences?')) {
+        tracker.clear();
+    }
+}
+
+async function generatePosts() {
+    const apiKey = getApiKey();
+    if (!apiKey) return;
+
+    const commits = document.getElementById('commits').value.trim();
+    const tone = document.getElementById('tone').value;
+    const emojis = document.getElementById('emojis').checked;
+    const hashtags = document.getElementById('hashtags').checked;
+
+    if (!commits) {
+        alert('Please enter at least one commit message');
+        return;
+    }
+
+    const loading = document.getElementById('loading');
+    const results = document.getElementById('results');
+    
+    loading.style.display = 'flex';
+    results.innerHTML = '';
+
+    try {
+        const response = await fetch(CLAUDE_API_URL, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'x-api-key': apiKey,
+                'anthropic-version': '2023-06-01'
+            },
+            body: JSON.stringify({
+                model: CLAUDE_MODEL,
+                max_tokens: CLAUDE_MAX_TOKENS,
+                messages: [{
+                    role: 'user',
+                    content: `You are a LinkedIn content expert. Convert these GitHub commits into engaging LinkedIn posts. Generate 3 different post variations with different angles.
+
+Commits:
+${commits}
+
+Requirements:
+- Tone: ${tone}
+- Include emojis: ${emojis ? 'yes' : 'no'}
+- Include hashtags: ${hashtags ? 'yes' : 'no'}
+- Each post should be 1-2 paragraphs
+- Make them engaging and shareable
+- Include a call-to-action if relevant
+- Write naturally, like a real developer
+
+Format your response as three separate posts, each preceded by "---":
+
+---
+[Post 1 content]
+---
+[Post 2 content]
+---
+[Post 3 content]${tracker.getSystemPrompt()}`
+                }]
+            })
+        });
+
+        const data = await response.json();
+        
+        if (!response.ok) {
+            throw new Error(data.error?.message || data.error || `API Error: ${response.status}`);
+        }
+
+        const content = data.content[0].text;
+        const posts = content.split('---').filter(p => p.trim());
+
+        loading.style.display = 'none';
+        results.innerHTML = '';
+
+        posts.forEach((post, index) => {
+            const cleanPost = post.trim();
+            const card = createPostCard(cleanPost, index);
+            results.appendChild(card);
+        });
+
+    } catch (error) {
+        loading.style.display = 'none';
+        console.error('Error:', error);
+        results.innerHTML = `<div class="error-box">
+            <strong>Error:</strong> ${error.message}
+        </div>`;
+    }
+}
+
+function createPostCard(cleanPost, index) {
+    const card = document.createElement('div');
+    card.className = 'post-card';
+    
+    const title = document.createElement('h3');
+    title.textContent = `Variation ${index + 1}`;
+    
+    const text = document.createElement('p');
+    text.className = `post-text-${index}`;
+    text.textContent = cleanPost;
+    
+    const buttons = document.createElement('div');
+    buttons.className = 'post-card-buttons';
+    
+    const copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.className = 'btn btn-primary btn-small';
+    copyBtn.innerHTML = '<i class="ti ti-copy"></i> Copy';
+    copyBtn.onclick = () => {
+        navigator.clipboard.writeText(cleanPost);
+        const originalText = copyBtn.innerHTML;
+        copyBtn.textContent = '✓ Copied!';
+        setTimeout(() => { copyBtn.innerHTML = originalText; }, 2000);
+    };
+    
+    const refineBtn = document.createElement('button');
+    refineBtn.type = 'button';
+    refineBtn.className = 'btn btn-primary btn-small';
+    refineBtn.innerHTML = '<i class="ti ti-edit"></i> Refine';
+    refineBtn.onclick = () => refinePost(cleanPost, index);
+    
+    const imageBtn = document.createElement('button');
+    imageBtn.type = 'button';
+    imageBtn.className = 'btn btn-primary btn-small';
+    imageBtn.innerHTML = '<i class="ti ti-photo"></i> Image';
+    imageBtn.onclick = () => suggestImages(cleanPost, index);
+    
+    buttons.appendChild(copyBtn);
+    buttons.appendChild(refineBtn);
+    buttons.appendChild(imageBtn);
+    
+    card.appendChild(title);
+    card.appendChild(text);
+    card.appendChild(buttons);
+    
+    const imageContainer = document.createElement('div');
+    imageContainer.id = `images-${index}`;
+    card.appendChild(imageContainer);
+    
+    return card;
+}
+
+function submitRefine() {
+    const apiKey = getApiKey();
+    if (!apiKey) return;
+
+    const refinement = document.getElementById('refineInput').value.trim();
+    
+    if (!refinement) {
+        alert('Please enter what you want to change');
+        return;
+    }
+
+    closeRefineModal();
+    
+    const loading = document.getElementById('loading');
+    loading.style.display = 'flex';
+
+    fetch(CLAUDE_API_URL, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'x-api-key': apiKey,
+            'anthropic-version': '2023-06-01'
+        },
+        body: JSON.stringify({
+            model: CLAUDE_MODEL,
+            max_tokens: 500,
+            messages: [{
+                role: 'user',
+                content: `Refine this LinkedIn post with the following feedback: "${refinement}"
+
+Original post:
+${currentRefinePost}
+
+Return ONLY the refined post, no explanation.${tracker.getSystemPrompt()}`
+            }]
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (!data.content || !data.content[0]) {
+            throw new Error('Invalid response format');
+        }
+
+        let refinedPost = data.content[0].text.trim();
+        tracker.recordRefinement(currentRefinePost, refinedPost);
+
+        const textElement = document.querySelector(`.post-text-${currentRefineIndex}`);
+        if (textElement) {
+            textElement.textContent = refinedPost;
+        }
+
+        loading.style.display = 'none';
+        alert('Post refined! Your preference profile has been updated.');
+    })
+    .catch(error => {
+        loading.style.display = 'none';
+        console.error('Error:', error);
+        alert('Error: ' + error.message);
+    });
+}
+
+async function suggestImages(postContent, postIndex) {
+    const apiKey = getApiKey();
+    if (!apiKey) return;
+
+    const container = document.getElementById(`images-${postIndex}`);
+    container.innerHTML = '<p style="font-size: 12px; color: #9e928a;">Loading image suggestions...</p>';
+
+    try {
+        const response = await fetch(CLAUDE_API_URL, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'x-api-key': apiKey,
+                'anthropic-version': '2023-06-01'
+            },
+            body: JSON.stringify({
+                model: CLAUDE_MODEL,
+                max_tokens: 100,
+                messages: [{
+                    role: 'user',
+                    content: `Based on this LinkedIn post, suggest 3 specific image search terms (short, 2-4 words each).
+
+Post:
+${postContent}
+
+Return ONLY 3 search terms, one per line. No explanations.`
+                }]
+            })
+        });
+
+        const data = await response.json();
+        
+        if (!response.ok) {
+            throw new Error(data.error?.message || 'API Error');
+        }
+
+        const searchTerms = data.content[0].text.trim().split('\n').filter(t => t.trim()).slice(0, 3);
+        
+        container.innerHTML = '';
+        
+        const grid = document.createElement('div');
+        grid.className = 'image-suggestion-grid';
+        
+        searchTerms.forEach((term) => {
+            const cleanTerm = term.trim();
+            const col = document.createElement('div');
+            
+            const label = document.createElement('p');
+            label.className = 'image-suggestion-label';
+            label.textContent = cleanTerm;
+            
+            const links = document.createElement('div');
+            links.className = 'image-suggestion-links';
+            
+            [
+                { name: 'Google', url: `https://www.google.com/search?q=${encodeURIComponent(cleanTerm)}&tbm=isch` },
+                { name: 'Unsplash', url: `https://unsplash.com/s/photos/${encodeURIComponent(cleanTerm)}` },
+                { name: 'Pixabay', url: `https://pixabay.com/images/search/${encodeURIComponent(cleanTerm)}/` }
+            ].forEach(source => {
+                const link = document.createElement('a');
+                link.href = source.url;
+                link.target = '_blank';
+                link.textContent = source.name;
+                links.appendChild(link);
+            });
+            
+            col.appendChild(label);
+            col.appendChild(links);
+            grid.appendChild(col);
+        });
+        
+        container.appendChild(grid);
+
+    } catch (error) {
+        console.error('Error:', error);
+        container.innerHTML = `<p style="font-size: 12px; color: #9d4a3a;">Error: ${error.message}</p>`;
+    }
+}
+</script>
+</body>
+</html>
